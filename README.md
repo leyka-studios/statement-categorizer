@@ -133,7 +133,7 @@ Defaults: `--formats csv`, `--base-currency USD`, `--date-order auto`.
 
 - Both OFX 1.x (SGML, unclosed tags) and OFX 2.x (XML) are read.
 - The description is NAME plus MEMO when MEMO differs from NAME.
-- The account is `<ORG or BANKID> …<last 4 of ACCTID>`.
+- The account is the bank organization name or bank ID, followed by the last 4 digits of the account number.
 - The currency comes from CURDEF.
 
 ## Configuration
@@ -194,11 +194,11 @@ A foreign row with no rate is kept with an empty `amount` and `fx_status=missing
 |---|---|---|
 | `FX_API_URL` | `--fx-fetch` only | Rate API base URL. Default `https://api.frankfurter.dev/v1`. It must be https, or the run exits with code 2. |
 
-`--fx-fetch` makes one GET per missing (date, currency) pair, to `<FX_API_URL>/<date>?base=<CUR>&symbols=<BASE>`. The timeout is 10 seconds. It sends only dates and currency codes, never descriptions or amounts. Network errors or bad responses leave the rate missing, and the run continues.
+`--fx-fetch` makes one GET per missing (date, currency) pair, to the address in the `FX_API_URL` environment variable, with the date appended and the query `?base=CURRENCY&symbols=BASE_CURRENCY`. The timeout is 10 seconds. It sends only dates and currency codes, never descriptions or amounts. Network errors or bad responses leave the rate missing, and the run continues.
 
 ## Limits
 
-- PDF statements are not supported. A `.pdf` is skipped with `PDF not supported in this version: <name>` and listed in `skipped_files`.
+- PDF statements are not supported. A `.pdf` is skipped with `PDF not supported in this version: FILENAME` and listed in `skipped_files`.
 - A file that can't be parsed is skipped with a reason and the others still run. The exit code is then 3.
 - Without a profile, the account is the filename stem. So `bank_a.csv` and a later overlapping `bank_a_may.csv` are different accounts and are not deduplicated. Give them the same `account` in profiles.json. OFX rows are deduplicated by (account, FITID).
 - Identical rows inside one file are all kept. A row is a duplicate only if an earlier file already had it.
